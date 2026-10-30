@@ -32,7 +32,8 @@ $regras = @(
     @{ De = "Camisola";           Para = $null;                                  Preco = 68.99 },
     @{ De = "Alcinha Vies Botao"; Para = $null;                                  Preco = 68.99 },
     @{ De = "Camiseta Botao";     Para = "Americano Curto com Shorts sem Gola";  Preco = 86.99 },
-    @{ De = "Baby Doll Manga";    Para = "Baby Look";                            Preco = $null },
+    @{ De = "Baby Doll Manga";    Para = "Baby Look";                            Preco = 86.99 },
+    @{ De = "Baby Look";          Para = $null;                                  Preco = 86.99 },
     @{ De = "Americano Curto";    Para = "Americano com Gola Curto (Shorts)";    Preco = 112.99 },
     @{ De = "Americano com Gola Curto (Shorts)"; Para = $null;                   Preco = 112.99 }
 )

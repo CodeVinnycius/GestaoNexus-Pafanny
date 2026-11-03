@@ -2,33 +2,15 @@
    PAFANNY — intro.css (par do js/intro.js)
    Abertura curta (até 2,5 s) na primeira visita da sessão. Três conceitos,
    escolhidos pelo endereço: ?intro=a, ?intro=b, ?intro=c (?intro=0 desliga).
-   Só aparece quando o intro.js põe as classes no <html>: sem JS, sem este
-   arquivo ou com prefers-reduced-motion não existe intro.
+   Vem como <link rel="preload"> no HTML e só é aplicado pelo intro.js quando
+   há intro: sem JS, sem este arquivo ou com prefers-reduced-motion não existe intro.
    Apagar este arquivo e o intro.js devolve o site como era.
    Só cores da paleta (creme, dourados, ink) e as fontes do site.
    ═══════════════════════════════════════════════════════════ */
 
-/* ── VÉU ──────────────────────────────────────────────────────
-   Cobre a página do primeiro quadro até a intro ser montada (no
-   DOMContentLoaded). Segurança: some sozinho em 3 s, mesmo se o JS parar. ── */
+/* O véu (cobre a página antes do primeiro quadro) e a pausa da entrada do hero ficam no
+   intro.js, num <style> que ele injeta: precisam valer antes deste arquivo carregar. */
 @keyframes fxIntroSeguranca { to { opacity: 0; visibility: hidden; } }
-html.fx-intro-veu::before {
-  content: '';
-  position: fixed; inset: 0;
-  z-index: 2000;
-  background: var(--offwhite, #FFF8F0);
-  pointer-events: none;
-  animation: fxIntroSeguranca .4s ease 3s forwards;
-}
-
-/* ── O HERO ESPERA A INTRO ────────────────────────────────────
-   As animações de entrada do hero ficam paradas no primeiro quadro e
-   começam quando a intro se abre. A foto não fica invisível (o carregamento
-   e o LCP seguem normais por trás). O intro.js tira a classe em até 4 s. ── */
-html.fx-intro-espera .hero :is(.hero__copy, .hero__copy *, .hero__figure, .hero__figure img, .fx-decor),
-html.fx-intro-espera .hero :is(.hero__copy *, .fx-decor)::after {
-  animation-play-state: paused !important;
-}
 
 /* ── TELA DA INTRO (comum aos três conceitos) ─────────────────── */
 .fx-intro-tela {
@@ -275,6 +257,6 @@ html.fx-intro-espera .hero :is(.hero__copy *, .fx-decor)::after {
 
 /* Movimento reduzido: o intro.js já não monta a intro; isto é só garantia. */
 @media (prefers-reduced-motion: reduce) {
-  html.fx-intro-veu::before, .fx-intro-tela { display: none !important; }
+  .fx-intro-tela { display: none !important; }
 }
-@media print { .fx-intro-tela, html.fx-intro-veu::before { display: none !important; } }
+@media print { .fx-intro-tela { display: none !important; } }

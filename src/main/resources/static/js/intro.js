@@ -1,7 +1,8 @@
 /**
  * PAFANNY — intro.js (par do css/intro.css)
- * Abertura curta na primeira visita da sessão. Carregado no <head> (arquivo pequeno, com cache
- * de 1 ano) para cobrir a página antes do primeiro quadro; o resto do site carrega por trás.
+ * Abertura curta na primeira visita da sessão. Carregado com async no <head>: não atrasa o
+ * carregamento. Se a página já tiver sido pintada quando ele rodar, a intro não aparece (nunca
+ * mostra o site e depois o cobre). O intro.css vem como preload e só é aplicado quando há intro.
  *
  *   ?intro=a  assinatura e cortina      ?intro=b  coração que abraça
  *   ?intro=c  seda que se desdobra      ?intro=0  sem intro
@@ -27,6 +28,11 @@
 
   const forcado = CONCEITOS.includes(pedido);
   const conceito = forcado ? pedido : PADRAO;
+  // O site já apareceu na tela? Então é tarde para a intro (e a visita não conta como vista).
+  // Com ?intro=a|b|c (modo de comparação) ela aparece mesmo assim.
+  try {
+    if (!forcado && performance.getEntriesByName('first-contentful-paint').length) return;
+  } catch (e) { /* sem a API: segue */ }
   if (!forcado) {
     if (location.hash.length > 1) return; // chegou por um link para uma seção ou peça
     try {
@@ -52,11 +58,34 @@
       tela.remove();
       tela = null;
     }
+    if (base) base.remove();
   }
   // Rede de segurança: aconteça o que acontecer, em 4 s não sobra nada da intro.
   setTimeout(limpar, 4000);
 
+  // Véu (cobre a página até a intro ser montada; some sozinho em 3 s mesmo se o JS parar) e pausa
+  // das animações de entrada do hero (a foto continua visível: o LCP não muda). Ficam aqui, e não
+  // no intro.css, porque precisam valer antes do primeiro quadro.
+  const base = document.createElement('style');
+  base.textContent =
+    '@keyframes fxIntroSeguranca{to{opacity:0;visibility:hidden}}' +
+    'html.fx-intro-veu::before{content:"";position:fixed;inset:0;z-index:2000;background:#FFF8F0;pointer-events:none;animation:fxIntroSeguranca .4s ease 3s forwards}' +
+    'html.fx-intro-espera .hero :is(.hero__copy,.hero__copy *,.hero__figure,.hero__figure img,.fx-decor),' +
+    'html.fx-intro-espera .hero :is(.hero__copy *,.fx-decor)::after{animation-play-state:paused!important}';
+  document.head.appendChild(base);
   raiz.classList.add('fx-intro-veu', 'fx-intro-espera');
+
+  // Aplica o intro.css (baixado em paralelo pelo <link rel="preload"> do HTML, com ?v=hash).
+  const pre = document.querySelector('link[rel="preload"][href*="/css/intro.css"]');
+  const folha = document.createElement('link');
+  folha.rel = 'stylesheet';
+  folha.href = pre ? pre.href : '/css/intro.css';
+  let cssPronto = false;
+  folha.onload = () => { cssPronto = true; montar(); };
+  folha.onerror = () => limpar();
+  document.head.appendChild(folha);
+  // Rede lenta: se a intro não estiver na tela em 1,2 s, desiste (melhor o site que um véu vazio).
+  setTimeout(() => { if (!tela) limpar(); }, 1200);
 
   const CORACAO = 'M24 40C24 40 8 30.5 8 18.5C8 12.7 12.5 8 18 8C20.6 8 22.7 9.4 24 11.4C25.3 9.4 27.4 8 30 8C35.5 8 40 12.7 40 18.5C40 30.5 24 40 24 40Z';
   const svgCoracao = (classe, preenchido) =>
@@ -141,7 +170,7 @@
   function removerOuvintes() { ouvintes.forEach(([ev, fn]) => removeEventListener(ev, fn)); }
 
   function montar() {
-    if (terminou) return;
+    if (terminou || tela || !cssPronto || document.readyState === 'loading') return;
     try {
       tela = document.createElement('div');
       tela.className = `fx-intro-tela fx-intro-tela--${conceito}`;

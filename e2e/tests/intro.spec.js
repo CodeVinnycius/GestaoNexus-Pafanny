@@ -2,6 +2,10 @@
 // jeitos, não existe sem JS nem com movimento reduzido e não causa overflow horizontal.
 const { test, expect } = require('@playwright/test');
 
+// Estes testes medem tempo (2,5 s de intro, pular em < 1,2 s). Com seis navegadores rodando juntos a
+// máquina fica sem CPU e um ou outro passa do tempo; isolados, todos passam sempre. Uma nova tentativa.
+test.describe.configure({ retries: 1 });
+
 const TELA = '.fx-intro-tela';
 const LARGURAS = [320, 375, 414, 768, 1024, 1440, 1920];
 
@@ -11,7 +15,13 @@ const restos = page => page.evaluate(() => ({
   tela: !!document.querySelector('.fx-intro-tela')
 }));
 
+/** Rede de celular: o CSS principal chega 300 ms depois (o intro.js, pequeno e async, roda antes
+ *  da primeira pintura, como no mundo real). Sem isso, num servidor local instantâneo o Firefox às
+ *  vezes pinta antes e a intro (corretamente) desiste. */
+const redeDeCelular = page => page.route(/\/css\/loja\.css/, async r => { await new Promise(ok => setTimeout(ok, 300)); await r.continue(); });
+
 test.describe('aparece e some', () => {
+  test.beforeEach(({ page }) => redeDeCelular(page));
   test('primeira visita: intro com foco no "Pular" e termina sozinha em até 2,5 s', async ({ page }) => {
     // A duração é medida dentro da página (quando a tela entra e sai do DOM), sem a latência do teste.
     await page.addInitScript(() => {
@@ -66,6 +76,7 @@ test.describe('aparece e some', () => {
 });
 
 test.describe('pular', () => {
+  test.beforeEach(({ page }) => redeDeCelular(page));
   for (const [nome, acao] of [
     ['botão "Pular"', page => page.locator('.fx-intro-tela__pular').click({ force: true }) /* a fonte trocando no carregamento conta como "instável" */],
     ['clique em qualquer lugar', page => page.mouse.click(40, 140)],
@@ -116,6 +127,24 @@ test.describe('prefers-reduced-motion', () => {
       expect(await restos(page), url).toEqual({ classes: [], tela: false });
     }
   });
+});
+
+test('intro.js chegou depois do site aparecer: não mostra a intro (nunca cobre o que já apareceu)', async ({ page }) => {
+  await page.route(/\/js\/intro\.js/, async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue(); });
+  await page.goto('/');
+  await page.waitForTimeout(2000);
+  expect(await restos(page)).toEqual({ classes: [], tela: false });
+  expect(await page.locator('.hero__copy').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+  // E a visita não conta como vista: na próxima página a intro ainda pode aparecer.
+  expect(await page.evaluate(() => sessionStorage.getItem('pafanny-intro-vista'))).toBeNull();
+});
+
+test('intro.css não carrega: a intro desiste e o site aparece', async ({ page }) => {
+  await page.route(/\/css\/intro\.css/, r => r.abort());
+  await redeDeCelular(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1600);
+  expect(await restos(page)).toEqual({ classes: [], tela: false });
 });
 
 test('JS da intro bloqueado: o site aparece normal', async ({ page }) => {

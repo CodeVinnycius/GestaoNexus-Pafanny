@@ -1296,3 +1296,37 @@ html:not(.js) .fx-depoimentos__controles { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .mobile-nav.open > * { animation: none !important; }
 }
+
+/* ── HERO: ENTRADA ENCADEADA ──────────────────────────────────
+   Em vez do bloco de texto subir inteiro, os itens entram um após o outro
+   (selo, título, texto, botões) e a foto sobe logo atrás. Com a intro, tudo
+   espera ela se abrir (intro.css). A foto não usa opacity: aparece desde o
+   primeiro quadro (o carregamento e o LCP não mudam). ── */
+@keyframes fxHeroItem {
+  from { opacity: 0; translate: 0 18px; filter: blur(4px); }
+  to   { opacity: 1; translate: none; filter: none; }
+}
+@keyframes fxHeroItemLeve {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: none; }
+}
+@keyframes fxHeroFoto {
+  from { translate: 0 30px; scale: .965; }
+  to   { translate: none; scale: 1; }
+}
+.js .hero .hero__copy.reveal { animation: none; opacity: 1; transform: none; }
+.js .hero__copy > :not(.fx-decor) { animation: fxHeroItem 1.05s var(--fx-ease-suave) both; }
+.js .hero__copy > .kicker         { animation-delay: .05s; }
+.js .hero__copy > .hero__title    { animation-delay: .18s; }
+.js .hero__copy > .hero__subtitle { animation-delay: .36s; }
+.js .hero__copy > .hero__ctas     { animation-delay: .52s; }
+.js .hero .hero__figure.reveal { opacity: 1; animation: fxHeroFoto 1.5s var(--fx-ease-suave) .28s both; }
+/* O traço do "abraça" se desenha depois que o título chega. */
+.js .hero__title em::after { animation-delay: 1.05s; }
+/* Celular: sem desfoque (mais leve). */
+@media (max-width: 699px) {
+  .js .hero__copy > :not(.fx-decor) { animation-name: fxHeroItemLeve; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hero__copy > :not(.fx-decor), .js .hero .hero__figure.reveal { animation: none !important; opacity: 1 !important; }
+}

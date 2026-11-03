@@ -88,6 +88,7 @@ Toda a "vida" nova fica em arquivos próprios, separados da loja original:
 | `src/main/resources/static/js/efeitos.js` | catálogo, chips, inclinação dos cards, header, corações |
 | `src/main/resources/static/js/rolagem.js` | scroll suave, header que some, progresso, topo, animações de rolagem |
 | `src/main/resources/static/js/secoes.js` | depoimentos, galeria, botão de pausar a faixa |
+| `src/main/resources/static/css/intro.css` + `js/intro.js` | intro de abertura (1ª visita da sessão) |
 | `src/main/resources/static/js/vendor/lenis.min.js` | biblioteca do scroll suave (MIT) |
 
 **Desligar tudo de uma vez:** em `src/main/resources/static/loja.html`, apague as linhas do
@@ -121,12 +122,33 @@ somem sozinhos, porque vêm com `hidden` no HTML.
 | Tom de fundo por seção | `efeitos.css`: no bloco **ROLAGEM**, acrescente `.fx-aura { display: none; }` |
 | Depoimentos | `loja.html`: apague a `<section ... id="depoimentos">` inteira (ou, no bloco **DEPOIMENTOS** do `efeitos.css`, apague a linha `.fx-depoimentos[hidden] { display: block; }`) |
 | Galeria estilo Instagram | `loja.html`: apague o `<ul class="fx-galeria" ...></ul>` |
+| Intro de abertura | `loja.html`: apague as duas linhas do `intro.css` (preload) e do `intro.js` (ou apague os dois arquivos). Para só testar sem ela: `?intro=0` no endereço |
+| Trocar o conceito da intro | `intro.js`: `const PADRAO = 'a';` → `'b'` (coração) ou `'c'` (seda). Para comparar sem mudar nada: `?intro=a`, `?intro=b`, `?intro=c` |
+| Hero: itens entrando em sequência | `efeitos.css`: apague o bloco **HERO: ENTRADA ENCADEADA** (volta a entrada antiga, em bloco) |
+| Hero: enfeites seguindo o mouse | `efeitos.css` bloco **HERO: PROFUNDIDADE** + `efeitos.js` seção **HERO: PROFUNDIDADE** |
+| Marca, menu, Como comprar, Essência, Instagram e rodapé reagindo ao mouse | `efeitos.css`: bloco **MICROINTERAÇÕES** |
+| Ondas que correm com a rolagem, fios do lema, coração do rodapé respirando | `efeitos.css`: bloco **TRANSIÇÕES ENTRE SEÇÕES** |
 
 Grupos de commits que **podem** ser revertidos sozinhos sem conflito: `1b10ca7` (fontes
 locais), `09dda07` (responsividade), `80791ef` (ajustes de performance). Os demais, pelo
 arquivo, como na tabela.
 
 Depois de mudar qualquer coisa, teste localmente (seção 5) e publique como no passo 1.
+
+---
+
+### Prévia da intro (branch `preview-intro`)
+
+A intro e os efeitos novos foram feitos na branch `preview-intro` (a partir da
+`melhorias-efeitos`), sem publicar. Para descartar a prévia inteira, sem tocar em mais nada:
+
+```powershell
+git switch melhorias-efeitos
+git branch -D preview-intro
+```
+
+Os commits podem ser revertidos um a um (são blocos isolados e foram feitos em sequência): de
+trás para frente, `git revert <commit>` de cada um.
 
 ---
 
@@ -155,6 +177,7 @@ Testes (outra janela, na pasta `EstoqueSpring\e2e`; na primeira vez rode `npm in
 
 ```powershell
 npx playwright test qualidade whatsapp             # Chrome, Firefox, Safari, iPhone, Android e Edge
+npx playwright test intro --workers=3              # intro: pular, uma vez por sessão, sem JS, sem overflow
 npx playwright test responsivo --project=chromium  # 17 tamanhos de tela, com screenshots
 node ferramentas/teste-bloqueador.js               # com uBlock Origin Lite e regras da EasyList
 ```

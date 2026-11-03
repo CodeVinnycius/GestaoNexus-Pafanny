@@ -1434,3 +1434,46 @@ html:not(.js) .fx-depoimentos__controles { display: none; }
   .brand .brand__mark, .pilar .pilar__icone { animation: none !important; }
   .passo, .passo__num, .passo__num::after, .footer__social a, .instagram-link svg, .footer__social svg { transition: none !important; }
 }
+
+/* ── TRANSIÇÕES ENTRE SEÇÕES ──────────────────────────────────
+   As ondas das bordas creme e do rodapé "correm" devagar para os lados
+   conforme a rolagem (só translate; só onde há animation-timeline). As ondas
+   ficam um pouco mais largas que a tela e a seção corta o excesso lateral.
+   No rodapé, os fios do lema se desenham e o coração-marca d'água respira. ── */
+@keyframes fxOndaCorre {
+  from { translate: -3% 0; }
+  to   { translate: 3% 0; }
+}
+@supports (overflow: clip) {
+  .js.fx-sd .section--cream { overflow-x: clip; }
+  .js.fx-sd .section--cream::before,
+  .js.fx-sd .section--cream::after,
+  .js.fx-sd .footer::before {
+    left: -4%; right: -4%;
+    animation: fxOndaCorre linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  .js.fx-sd .section--cream::after { animation-direction: reverse; }
+}
+
+@keyframes fxFioLema { from { scale: 0 1; } to { scale: 1 1; } }
+.js.fx-sd .footer__slogan::before,
+.js.fx-sd .footer__slogan::after {
+  animation: fxFioLema linear both;
+  animation-timeline: view();
+  animation-range: entry 20% cover 45%;
+}
+.js.fx-sd .footer__slogan::before { transform-origin: 100% 50%; }
+.js.fx-sd .footer__slogan::after { transform-origin: 0 50%; }
+
+@keyframes fxRespiraCoracao {
+  from { scale: 1; opacity: .05; }
+  to   { scale: 1.05; opacity: .08; }
+}
+.footer::after { animation: fxRespiraCoracao 7s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .footer::after, .footer::before, .section--cream::before, .section--cream::after,
+  .footer__slogan::before, .footer__slogan::after { animation: none !important; }
+}

@@ -139,6 +139,29 @@
   }
 
   // ══════════════════════════════════════════════════════════════════════════
+  //  HERO: PROFUNDIDADE — os enfeites acompanham o mouse em camadas (só desktop)
+  // ══════════════════════════════════════════════════════════════════════════
+  // Só grava a posição do mouse (-1 a 1) em --fx-mx/--fx-my; o CSS (bloco HERO: PROFUNDIDADE)
+  // move cada camada com transição lenta. Ao sair do hero, tudo volta ao centro.
+  const hero = document.querySelector('.hero');
+  if (hero && COM_MOUSE && !MENOS_MOVIMENTO) {
+    hero.classList.add('fx-profundidade');
+    let quadroHero = 0;
+    hero.addEventListener('pointermove', e => {
+      cancelAnimationFrame(quadroHero);
+      quadroHero = requestAnimationFrame(() => {
+        hero.style.setProperty('--fx-mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+        hero.style.setProperty('--fx-my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+      });
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(quadroHero);
+      hero.style.setProperty('--fx-mx', 0);
+      hero.style.setProperty('--fx-my', 0);
+    });
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
   //  HEADER E WHATSAPP FLUTUANTE
   // ══════════════════════════════════════════════════════════════════════════
   const header = document.getElementById('site-header');

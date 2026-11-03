@@ -1330,3 +1330,32 @@ html:not(.js) .fx-depoimentos__controles { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .js .hero__copy > :not(.fx-decor), .js .hero .hero__figure.reveal { animation: none !important; opacity: 1 !important; }
 }
+
+/* ── HERO: PROFUNDIDADE ───────────────────────────────────────
+   Só no desktop com mouse: os enfeites do hero acompanham o cursor em
+   camadas (os mais "próximos" andam mais) e a foto inclina de leve, sempre
+   com atraso suave. Posição do mouse em --fx-mx/--fx-my (-1 a 1), vinda do
+   efeitos.js (seção HERO: PROFUNDIDADE). Usa transform, que soma com o
+   translate do parallax de rolagem e com o scale do cintilar. ── */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fx-profundidade :is(.fx-brilho, .fx-coracao-traco, .fx-moldura) {
+    transition: transform 1.4s var(--fx-ease-suave);
+  }
+  .fx-profundidade .fx-hero-foto .fx-brilho {
+    transform: translate3d(calc(var(--fx-mx, 0) * 16px), calc(var(--fx-my, 0) * 12px), 0);
+  }
+  .fx-profundidade .fx-brilho--texto {
+    transform: translate3d(calc(var(--fx-mx, 0) * 9px), calc(var(--fx-my, 0) * 7px), 0);
+  }
+  .fx-profundidade .fx-coracao-traco {
+    transform: translate3d(calc(var(--fx-mx, 0) * 22px), calc(var(--fx-my, 0) * 16px), 0);
+  }
+  .fx-profundidade .fx-moldura {
+    transform: translate(-16px, 16px) translate3d(calc(var(--fx-mx, 0) * -9px), calc(var(--fx-my, 0) * -7px), 0);
+  }
+  /* A foto também é .reveal: seletor mais específico que o .js.fx-sd .reveal / .reveal.in-view. */
+  .js .fx-profundidade .hero__figure.reveal {
+    transform: perspective(1400px) rotateY(calc(var(--fx-mx, 0) * 2.4deg)) rotateX(calc(var(--fx-my, 0) * -1.8deg));
+    transition: transform 1.4s var(--fx-ease-suave);
+  }
+}

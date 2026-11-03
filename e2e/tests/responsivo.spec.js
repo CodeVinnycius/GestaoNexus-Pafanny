@@ -1,7 +1,7 @@
 // Auditoria de proporção e responsividade em todos os tamanhos combinados.
 //   npx playwright test responsivo --project=chromium
 // Gera screenshots em e2e/screenshots/responsivo/ (topo e fim da página de cada tamanho).
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sem-intro'); // intro já vista: aqui se testa o site
 const path = require('path');
 
 const TAMANHOS = [

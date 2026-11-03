@@ -41,9 +41,9 @@ public class WebConfig implements WebMvcConfigurer {
         // (Os arquivos do sistema — style.css, script.js — seguem sem cache, como antes.)
         // Os padrões precisam de curinga: num padrão exato o Spring não acha o arquivo (404).
         CacheControl umAno = CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic();
-        registry.addResourceHandler("/css/loja*.css", "/css/efeitos*.css")
+        registry.addResourceHandler("/css/loja*.css", "/css/efeitos*.css", "/css/intro*.css")
                 .addResourceLocations("classpath:/static/css/").setCacheControl(umAno);
-        registry.addResourceHandler("/js/loja*.js", "/js/efeitos*.js", "/js/rolagem*.js", "/js/secoes*.js")
+        registry.addResourceHandler("/js/loja*.js", "/js/efeitos*.js", "/js/rolagem*.js", "/js/secoes*.js", "/js/intro*.js")
                 .addResourceLocations("classpath:/static/js/").setCacheControl(umAno);
         registry.addResourceHandler("/js/vendor/**")
                 .addResourceLocations("classpath:/static/js/vendor/").setCacheControl(umAno);

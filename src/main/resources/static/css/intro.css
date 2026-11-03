@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════════
+   PAFANNY — intro.css (par do js/intro.js)
+   Abertura curta (até 2,5 s) na primeira visita da sessão. Três conceitos,
+   escolhidos pelo endereço: ?intro=a, ?intro=b, ?intro=c (?intro=0 desliga).
+   Só aparece quando o intro.js põe as classes no <html>: sem JS, sem este
+   arquivo ou com prefers-reduced-motion não existe intro.
+   Apagar este arquivo e o intro.js devolve o site como era.
+   Só cores da paleta (creme, dourados, ink) e as fontes do site.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── VÉU ──────────────────────────────────────────────────────
+   Cobre a página do primeiro quadro até a intro ser montada (no
+   DOMContentLoaded). Segurança: some sozinho em 3 s, mesmo se o JS parar. ── */
+@keyframes fxIntroSeguranca { to { opacity: 0; visibility: hidden; } }
+html.fx-intro-veu::before {
+  content: '';
+  position: fixed; inset: 0;
+  z-index: 2000;
+  background: var(--offwhite, #FFF8F0);
+  pointer-events: none;
+  animation: fxIntroSeguranca .4s ease 3s forwards;
+}
+
+/* ── O HERO ESPERA A INTRO ────────────────────────────────────
+   As animações de entrada do hero ficam paradas no primeiro quadro e
+   começam quando a intro se abre. A foto não fica invisível (o carregamento
+   e o LCP seguem normais por trás). O intro.js tira a classe em até 4 s. ── */
+html.fx-intro-espera .hero :is(.hero__copy, .hero__copy *, .hero__figure, .hero__figure img, .fx-decor),
+html.fx-intro-espera .hero :is(.hero__copy *, .fx-decor)::after {
+  animation-play-state: paused !important;
+}
+
+/* ── TELA DA INTRO (comum aos três conceitos) ─────────────────── */
+.fx-intro-tela {
+  --fx-intro-ease: cubic-bezier(.65, 0, .35, 1);
+  --fx-intro-sai: cubic-bezier(.76, 0, .24, 1);
+  position: fixed; inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--serif);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* Segurança: some sozinha em 3,2 s mesmo se o JS parar. */
+  animation: fxIntroSeguranca .4s ease 3.2s forwards;
+}
+.fx-intro-tela__fundo {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 55% at 80% 10%, rgba(231, 206, 132, .32), rgba(231, 206, 132, 0) 70%),
+    radial-gradient(60% 50% at 10% 95%, rgba(244, 233, 216, .95), rgba(244, 233, 216, 0) 70%),
+    linear-gradient(170deg, var(--offwhite) 0%, var(--cream) 62%, var(--cream-2) 100%);
+}
+.fx-intro-tela__centro {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 18px;
+  padding: 0 24px;
+  text-align: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.fx-intro-tela__nome {
+  position: relative;
+  display: block;
+  font-weight: 600;
+  font-size: clamp(2.4rem, 9vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: .14em;
+  margin-right: -.14em; /* compensa o espaço depois da última letra */
+}
+.fx-intro-tela__lema {
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.05rem, 3.6vw, 1.6rem);
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.fx-intro-tela__marca { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* "Pular": sempre visível, alvo de 44px, foco bem marcado. */
+.fx-intro-tela__pular {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  min-width: 88px; min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: rgba(255, 248, 240, .9);
+  color: var(--ink);
+  font: 500 .875rem/1 var(--sans);
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: border-color .3s, background-color .3s;
+}
+.fx-intro-tela__pular:hover { border-color: var(--gold); background: var(--offwhite); }
+.fx-intro-tela__pular:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 3px; }
+
+/* Pulando (botão, clique, toque, rolagem ou tecla): tudo some num fade curto. */
+@keyframes fxIntroSome { to { opacity: 0; } }
+.fx-intro-tela.fx-intro-tela--pulando {
+  pointer-events: none;
+  animation: fxIntroSome .35s ease forwards;
+}
+.fx-intro-tela--saindo { pointer-events: none; }
+.fx-intro-tela--saindo .fx-intro-tela__pular { opacity: 0; transition: opacity .25s; }
+
+/* ══ A — ASSINATURA E CORTINA ════════════════════════════════
+   O nome é escrito em traço dourado, ganha o preenchimento, o lema surge
+   embaixo e a tela se abre ao meio como uma cortina de tecido. ═══ */
+.fx-intro-tela--a .fx-intro-tela__fundo { display: none; }
+.fx-intro-tela__painel {
+  position: absolute; top: 0; bottom: 0;
+  width: 50.5%;
+  background:
+    repeating-linear-gradient(90deg, rgba(244, 233, 216, 0) 0, rgba(244, 233, 216, .55) 46px, rgba(244, 233, 216, 0) 92px),
+    linear-gradient(170deg, var(--offwhite) 0%, var(--cream) 60%, var(--cream-2) 100%);
+}
+.fx-intro-tela__painel--esq { left: 0; box-shadow: inset -26px 0 40px -30px rgba(138, 106, 28, .35); }
+.fx-intro-tela__painel--dir { right: 0; box-shadow: inset 26px 0 40px -30px rgba(138, 106, 28, .35); }
+
+@keyframes fxIntroEscreve { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fxIntroAparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fxIntroSobe { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: none; } }
+
+.fx-intro-tela--a .fx-intro-tela__traco {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--gold-deep);
+  animation: fxIntroEscreve 1s var(--fx-intro-ease) .1s both;
+}
+.fx-intro-tela--a .fx-intro-tela__cheio {
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, var(--gold-text) 0%, var(--gold-deep) 45%, var(--gold) 70%, var(--gold-text) 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  animation: fxIntroAparece .5s ease .85s both;
+}
+.fx-intro-tela--a .fx-intro-tela__fio {
+  display: block;
+  width: 64px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: fxIntroAparece .5s ease .9s both;
+}
+.fx-intro-tela--a .fx-intro-tela__lema { animation: fxIntroSobe .7s var(--fx-intro-ease) 1s both; }
+
+/* Saída: o conteúdo some e os painéis abrem para os lados. */
+.fx-intro-tela--a.fx-intro-tela--saindo .fx-intro-tela__centro { animation: fxIntroSome .3s ease forwards; }
+.fx-intro-tela--a.fx-intro-tela--saindo .fx-intro-tela__painel {
+  transition: translate .8s var(--fx-intro-sai);
+}
+.fx-intro-tela--a.fx-intro-tela--saindo .fx-intro-tela__painel--esq { translate: -101% 0; }
+.fx-intro-tela--a.fx-intro-tela--saindo .fx-intro-tela__painel--dir { translate: 101% 0; }
+
+/* ══ B — CORAÇÃO QUE ABRAÇA ══════════════════════════════════
+   O coração da marca se desenha, ganha cor, bate uma vez e se abre:
+   a página aparece por dentro dele (recorte em forma de coração que
+   cresce até cobrir a tela, montado no intro.js). ═══ */
+/* Fundo e conteúdo numa capa de tela cheia: é ela que recebe o recorte. */
+.fx-intro-tela__capa { position: absolute; inset: 0; display: grid; place-items: center; }
+.fx-intro-tela__coracao {
+  position: relative;
+  width: clamp(84px, 22vw, 120px);
+  aspect-ratio: 1;
+  color: var(--gold-deep);
+}
+.fx-intro-tela__coracao .fx-intro-tela__marca { position: absolute; inset: 0; }
+@keyframes fxIntroDesenhaCoracao {
+  from { clip-path: circle(0% at 50% 85%); }
+  to   { clip-path: circle(75% at 50% 85%); }
+}
+@keyframes fxIntroBate {
+  0%, 100% { scale: 1; }
+  30%      { scale: 1.13; }
+  55%      { scale: .98; }
+  75%      { scale: 1.05; }
+}
+.fx-intro-tela--b .fx-intro-tela__coracao { animation: fxIntroBate .75s ease-in-out .95s both; }
+.fx-intro-tela--b .fx-intro-tela__marca--traco { animation: fxIntroDesenhaCoracao .8s var(--fx-intro-ease) .05s both; }
+.fx-intro-tela--b .fx-intro-tela__marca--cheio { animation: fxIntroAparece .45s ease .6s both; }
+.fx-intro-tela--b .fx-intro-tela__nome {
+  font-size: clamp(1.5rem, 5.4vw, 2.4rem);
+  letter-spacing: .26em;
+  margin-right: -.26em;
+  color: var(--ink);
+  animation: fxIntroSobe .7s var(--fx-intro-ease) .45s both;
+}
+/* Saída: a tela ganha um recorte em forma de coração que cresce a partir do
+   coração desenhado, contornado por um aro dourado (intro.js). */
+.fx-intro-tela__aro {
+  position: absolute; inset: 0;
+  z-index: 2;
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold) 50%, var(--gold-deep));
+  opacity: 0;
+  pointer-events: none;
+}
+.fx-intro-tela--b.fx-intro-tela--saindo .fx-intro-tela__aro { opacity: 1; }
+.fx-intro-tela--sem-recorte .fx-intro-tela__aro { display: none; }
+@keyframes fxIntroCresce { to { scale: 1.6; opacity: 0; } }
+.fx-intro-tela--b.fx-intro-tela--saindo .fx-intro-tela__coracao { animation: fxIntroCresce .35s ease-in both; }
+.fx-intro-tela--b.fx-intro-tela--saindo .fx-intro-tela__nome { animation: fxIntroSome .3s ease forwards; }
+/* Sem recorte em forma de coração no navegador: a tela some num fade. */
+.fx-intro-tela--b.fx-intro-tela--saindo.fx-intro-tela--sem-recorte { animation: fxIntroSome .8s ease .15s forwards; }
+
+/* ══ C — SEDA QUE SE DESDOBRA ════════════════════════════════
+   Uma faixa de seda se desdobra do centro para cima e para baixo, um brilho
+   passa por ela com o logo no meio, e o tecido sobe como um lençol. ═══ */
+/* A seda cobre a tela inteira desde o primeiro quadro (creme liso); o que se
+   desdobra é a camada com as dobras e o brilho, do centro para fora. */
+.fx-intro-tela__seda {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  background: var(--offwhite);
+}
+.fx-intro-tela__seda::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(115deg, rgba(231, 206, 132, 0) 20%, rgba(231, 206, 132, .3) 38%, rgba(255, 248, 240, .65) 46%, rgba(231, 206, 132, .22) 56%, rgba(231, 206, 132, 0) 74%),
+    radial-gradient(90% 60% at 50% 50%, var(--offwhite), rgba(255, 248, 240, 0) 75%),
+    linear-gradient(180deg, var(--cream-2) 0%, var(--cream) 30%, var(--offwhite) 50%, var(--cream) 70%, var(--cream-2) 100%);
+}
+@keyframes fxIntroDesdobra {
+  from { clip-path: inset(49.5% 0 49.5% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@keyframes fxIntroBrilhoSeda {
+  from { translate: -110% 0; }
+  to   { translate: 110% 0; }
+}
+.fx-intro-tela--c .fx-intro-tela__seda::before { animation: fxIntroDesdobra .85s var(--fx-intro-ease) both; }
+.fx-intro-tela__seda::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, rgba(255, 248, 240, 0) 30%, rgba(255, 248, 240, .85) 50%, rgba(255, 248, 240, 0) 70%);
+  translate: -110% 0;
+}
+.fx-intro-tela--c .fx-intro-tela__seda::after { animation: fxIntroBrilhoSeda 1.1s ease-in-out .45s both; }
+.fx-intro-tela--c .fx-intro-tela__centro { gap: 14px; }
+.fx-intro-tela--c .fx-intro-tela__logo {
+  width: clamp(46px, 12vw, 64px);
+  aspect-ratio: 1;
+  color: var(--gold-deep);
+  animation: fxIntroSobe .7s var(--fx-intro-ease) .35s both;
+}
+.fx-intro-tela--c .fx-intro-tela__nome {
+  font-size: clamp(1.9rem, 7vw, 3.6rem);
+  letter-spacing: .2em;
+  margin-right: -.2em;
+  animation: fxIntroSobe .7s var(--fx-intro-ease) .5s both;
+}
+.fx-intro-tela--c .fx-intro-tela__lema { font-size: clamp(.95rem, 3vw, 1.25rem); animation: fxIntroSobe .7s var(--fx-intro-ease) .7s both; }
+/* Saída: o tecido sobe e a borda de baixo se arredonda, como um lençol erguido. */
+.fx-intro-tela--c.fx-intro-tela--saindo .fx-intro-tela__seda {
+  translate: 0 -104%;
+  transition: translate .85s var(--fx-intro-sai);
+}
+.fx-intro-tela--c.fx-intro-tela--saindo .fx-intro-tela__centro {
+  translate: 0 -40px;
+  opacity: 0;
+  transition: translate .6s var(--fx-intro-sai), opacity .35s ease;
+}
+
+/* Telas muito baixas (celular deitado): tudo um pouco menor. */
+@media (max-height: 460px) {
+  .fx-intro-tela__nome { font-size: clamp(1.8rem, 7vh, 3rem); }
+  .fx-intro-tela__centro { gap: 10px; }
+}
+
+/* Movimento reduzido: o intro.js já não monta a intro; isto é só garantia. */
+@media (prefers-reduced-motion: reduce) {
+  html.fx-intro-veu::before, .fx-intro-tela { display: none !important; }
+}
+@media print { .fx-intro-tela, html.fx-intro-veu::before { display: none !important; } }

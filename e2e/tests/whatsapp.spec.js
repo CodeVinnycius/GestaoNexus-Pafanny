@@ -1,6 +1,6 @@
 // O fluxo do WhatsApp precisa continuar EXATAMENTE como na versão em produção.
 // A mensagem esperada é montada aqui de forma independente do loja.js.
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sem-intro'); // intro já vista: aqui se testa o site
 
 const moeda = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 

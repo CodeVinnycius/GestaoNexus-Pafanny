@@ -1,7 +1,7 @@
 // Screenshots antes/depois: hero, cards, catálogo e celular.
 // Uso: SHOTS=depois npx playwright test screenshots --project=chromium
 //      (para o "antes", aponte LOJA_URL para a versão da tag de produção rodando localmente)
-const { test } = require('@playwright/test');
+const { test } = require('./sem-intro');
 const path = require('path');
 
 const ROTULO = process.env.SHOTS || 'atual';

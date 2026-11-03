@@ -66,6 +66,10 @@
 document.documentElement.classList.add('js');
 setTimeout(function () { if (!window.lojaPronta) document.documentElement.classList.remove('js'); }, 4000);
 </script>
+<!-- Intro de abertura (1ª visita da sessão; ?intro=a|b|c para comparar, ?intro=0 desliga).
+     Opcional: apagar estas duas linhas (ou os dois arquivos) devolve o site sem intro. -->
+<link rel="stylesheet" href="/css/intro.css"/>
+<script src="/js/intro.js"></script>
 <link rel="icon" href="/icons/pafanny.svg" type="image/svg+xml"/>
 <link rel="icon" href="/favicon.ico" sizes="32x32 48x48"/>
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>

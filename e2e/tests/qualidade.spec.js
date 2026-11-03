@@ -1,5 +1,5 @@
 // Armadilhas que já derrubaram um projeto parecido: overflow horizontal, site sem JS, reduced-motion e nomes que bloqueadores barram.
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sem-intro'); // intro já vista: aqui se testa o site
 
 const LARGURAS = [320, 375, 414, 768, 1024, 1440, 1920];
 
@@ -158,9 +158,9 @@ test('depoimentos reais aparecem no site publicado, sem nenhum exemplo', async (
   await expect(page.locator('#depoimentos')).not.toContainText(/EXEMPLO|\[Nome/);
 });
 
-test('sem os arquivos de efeitos, a página volta ao visual original (nada sobra)', async ({ page }) => {
+test('sem os arquivos de efeitos e da intro, a página volta ao visual original (nada sobra)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route(/\/(css\/efeitos\.css|js\/(efeitos|rolagem|secoes)\.js)/, r => r.abort());
+  await page.route(/\/(css\/(efeitos|intro)\.css|js\/(efeitos|rolagem|secoes|intro)\.js)/, r => r.abort());
   await page.goto('/');
   await page.waitForSelector('.produto-card');
   const sobrando = await page.evaluate(() => [...document.querySelectorAll('[class*="fx-"]')]
